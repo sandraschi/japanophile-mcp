@@ -7,6 +7,8 @@ frontend talk here on 11193. Same impl functions, same dialogic returns.
 from __future__ import annotations
 
 import argparse
+import logging
+from contextlib import asynccontextmanager
 
 import httpx
 import uvicorn
@@ -15,12 +17,35 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
-from . import server
+from . import __version__, server
 from .db import ASSET_ROOT, REPO_ROOT
 
 
 def build_app() -> FastAPI:
-    app = FastAPI(title="japanophile-mcp", version="0.3.1")
+    # FastMCP's streamable-HTTP sub-app owns a session-manager task group that
+    # only starts via ITS OWN lifespan. FastAPI's app.mount() does not run a
+    # sub-app's lifespan on its own, so /mcp would 404 on every real request
+    # even though the mount call itself succeeds. Build the sub-app first and
+    # fold its lifespan into the parent's (pattern confirmed working in
+    # veogen/backend/app/main.py).
+    mcp_app = None
+    try:
+        # path="/" because the mount below already supplies the /mcp prefix;
+        # http_app()'s own default path is also "/mcp", which would otherwise
+        # make the live route /mcp/mcp.
+        mcp_app = server.mcp.http_app(path="/")
+    except (AttributeError, RuntimeError) as exc:  # no http_app in this FastMCP: REST serves
+        logging.getLogger("japanophile_mcp").warning("/mcp mount skipped: %s", exc)
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI):
+        if mcp_app is not None:
+            async with mcp_app.router.lifespan_context(app):
+                yield
+        else:
+            yield
+
+    app = FastAPI(title="japanophile-mcp", version=__version__, lifespan=lifespan)
     # Webapp origin (11194), backend (11193), and Tauri.
     app.add_middleware(
         CORSMiddleware,
@@ -246,12 +271,8 @@ def build_app() -> FastAPI:
     if skills.is_dir():
         app.mount("/skills", StaticFiles(directory=str(skills), html=False), name="skills")
 
-    import logging
-
-    try:
-        app.mount("/mcp", server.mcp.http_app())
-    except (AttributeError, RuntimeError) as exc:  # no http_app in this FastMCP: REST serves
-        logging.getLogger("japanophile_mcp").warning("/mcp mount skipped: %s", exc)
+    if mcp_app is not None:
+        app.mount("/mcp", mcp_app)
     return app
 
 
