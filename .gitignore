@@ -53,3 +53,7 @@ Thumbs.db
 
 # Quality-check / assfix reports (local only)
 reports/
+
+# editor and agent backup files
+*.bak-*
+*.bak_*
