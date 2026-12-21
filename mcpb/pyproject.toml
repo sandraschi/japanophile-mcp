@@ -1,9 +1,11 @@
+# Runtime environment of the .mcpb bundle: Claude Desktop launches
+# `uv run --directory <bundle> python -m japanophile_mcp.server`, and uv
+# installs these on first start. The code itself comes from <bundle>/src
+# (PYTHONPATH), so this project is not built or installed (BUG-110).
+# Keep in step with [project].dependencies in the repo-root pyproject.toml.
 [project]
-name = "japanophile-mcp"
-version = "0.3.1"
-description = "Japanophile wiadomo - kanji/JLPT learning tools, Japanese culture knowledge box, travel and diary roadmap. First -phile repo."
-readme = "README.md"
-license = { text = "MIT" }
+name = "japanophile-mcp-bundle"
+version = "0.4.0"
 requires-python = ">=3.11"
 dependencies = [
     "fastmcp>=3.4.4,<4",
@@ -14,37 +16,5 @@ dependencies = [
     "pydantic>=2.7",
 ]
 
-[dependency-groups]
-dev = [
-    "pytest>=8.0",
-    "pytest-asyncio>=0.23",
-    "pytest-cov>=5.0",
-    "ruff>=0.5",
-    "pyright>=1.1.370",
-    "pyinstaller>=6.10",
-]
-
-[build-system]
-requires = ["hatchling"]
-build-backend = "hatchling.build"
-
-[tool.hatch.build.targets.wheel]
-packages = ["src/japanophile_mcp"]
-
-[tool.ruff]
-line-length = 100
-target-version = "py311"
-extend-exclude = [".venv", "webapp", "mcpb", "docs", "assets"]
-
-[tool.ruff.lint.per-file-ignores]
-"src/japanophile_mcp/activity_log.py" = ["BLE001"]
-"src/japanophile_mcp/services/apps_routes.py" = ["BLE001", "PLW1510", "S110", "S112", "ASYNC220"]
-"src/japanophile_mcp/services/llm_engine.py" = ["BLE001", "PLW1510"]
-"src/japanophile_mcp/services/llm_providers.py" = ["BLE001", "PLW1510", "SIM117"]
-"src/japanophile_mcp/services/fleet_catalog.py" = ["BLE001"]
-"src/japanophile_mcp/services/fleet_common.py" = ["BLE001"]
-"src/japanophile_mcp/utils/gh_cli.py" = ["BLE001", "PLW1510"]
-
-[tool.pytest.ini_options]
-asyncio_mode = "auto"
-testpaths = ["tests"]
+[tool.uv]
+package = false
