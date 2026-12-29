@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fixed: log entries written in the same clock tick shared an id, and the Logs page
+  skipped them while polling. Ids are now unique and increasing.
 - Fixed: MCP over HTTP (`http://127.0.0.1:11193/mcp`) failed every session
   with "Session terminated". The mount now runs the FastMCP lifespan and no
   longer doubles the path (BUG-038). The fix was written 2026-09-15 but never
