@@ -1,0 +1,34 @@
+{
+  "backend_port": 11359,
+  "product_name": "Japanophile MCP",
+  "health_path": "/health",
+  "diagnostics_path": "/api/webapp/diagnose",
+  "feature_smoke_path": "/api/vocab/search?query=neko",
+  "window_title_re": "Japanophile MCP",
+  "bridge_ok_text": "Stack ready",
+  "install_dir": "%LOCALAPPDATA%\\Japanophile MCP",
+  "operator_exe": "japanophile-mcp-native.exe",
+  "backend_process_names": [
+    "japanophile-mcp-native",
+    "japanophile-mcp-backend"
+  ],
+  "nsis_glob": "native/target/release/bundle/nsis/Japanophile MCP_*_x64-setup.exe",
+  "uninstall_registry_filter": "*Japanophile MCP*",
+  "nav_must_include": [
+    "Dashboard",
+    "Language",
+    "Knowledge",
+    "Travel",
+    "Diary",
+    "Library",
+    "Practice",
+    "Chat",
+    "Skills",
+    "MCP Tools",
+    "Apps",
+    "Settings",
+    "Help",
+    "Logs"
+  ],
+  "env_vars": {}
+}

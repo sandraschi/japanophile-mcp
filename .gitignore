@@ -34,6 +34,8 @@ src-tauri/binaries/
 
 # MCPB pack staging
 mcpb/src/
+mcpb/assets/language/
+cua-reports/
 *.mcpb
 
 # Sneak-in specialist backups
