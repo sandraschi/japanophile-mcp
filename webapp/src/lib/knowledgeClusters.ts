@@ -56,9 +56,7 @@ function titleCaseWords(raw: string): string {
 
 export function pageLabel(stem: string): string {
 	if (PAGE_LABELS[stem]) return PAGE_LABELS[stem];
-	const spaced = stem
-		.replace(/([a-z])([0-9])/g, "$1 $2")
-		.replace(/[-_]/g, " ");
+	const spaced = stem.replace(/([a-z])([0-9])/g, "$1 $2").replace(/[-_]/g, " ");
 	return titleCaseWords(spaced);
 }
 

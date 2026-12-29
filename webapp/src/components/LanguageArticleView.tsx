@@ -14,7 +14,10 @@ type Props = {
 };
 
 /** Renders one Language curriculum HTML tab (backend injects dark-theme CSS). */
-export function LanguageArticleView({ tab, testId = "language-iframe" }: Props) {
+export function LanguageArticleView({
+	tab,
+	testId = "language-iframe",
+}: Props) {
 	const [html, setHtml] = useState("");
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState("");

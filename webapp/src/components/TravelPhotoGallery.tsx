@@ -1,7 +1,7 @@
-import type { TravelPhoto } from "@/content/travelPhotoTypes";
 import { KYOTO_PHOTOS } from "@/content/kyotoPhotos";
 import { NIKKO_PHOTOS } from "@/content/nikkoPhotos";
 import { TOKYO_PHOTOS } from "@/content/tokyoPhotos";
+import type { TravelPhoto } from "@/content/travelPhotoTypes";
 import { useState } from "react";
 
 function PhotoCard({ photo }: { photo: TravelPhoto }) {
