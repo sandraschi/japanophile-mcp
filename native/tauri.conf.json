@@ -13,11 +13,13 @@
         "title": "Japanophile MCP",
         "width": 1280,
         "height": 860,
+        "minWidth": 700,
+        "minHeight": 500,
         "resizable": true
       }
     ],
     "security": {
-      "csp": null
+      "csp": "default-src 'self'; connect-src 'self' http://127.0.0.1:11359 http://127.0.0.1:10839 ipc: http://ipc.localhost; img-src 'self' data: https: http://127.0.0.1:11359; media-src 'self' blob: http://127.0.0.1:11359; frame-src 'self' http://127.0.0.1:11359; style-src 'self' 'unsafe-inline' https:; font-src 'self' data: https:; script-src 'self' 'unsafe-inline'"
     }
   },
   "bundle": {
@@ -37,7 +39,10 @@
       "webviewInstallMode": {
         "type": "skip"
       },
-      "nsis": {}
+      "nsis": {
+        "installMode": "currentUser",
+        "installerHooks": "./windows/hooks.nsh"
+      }
     }
   },
   "plugins": {}

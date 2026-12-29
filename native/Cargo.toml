@@ -1,5 +1,5 @@
 [package]
-name = "japanophile-mcp-app"
+name = "japanophile-mcp-native"
 version = "0.4.0"
 description = "Tauri desktop shell for japanophile-mcp"
 edition = "2021"

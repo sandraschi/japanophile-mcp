@@ -1,6 +1,6 @@
 use std::fs::{self, OpenOptions};
-use std::io::Write;
-use std::net::{SocketAddr, TcpStream};
+use std::io::{BufRead, BufReader, Write};
+use std::net::{SocketAddr, TcpListener, TcpStream};
 use std::path::PathBuf;
 use std::process::{Child, Command, Stdio};
 use std::str::FromStr;
@@ -14,7 +14,13 @@ use tauri::{AppHandle, Emitter, Manager};
 pub struct BackendProcess(pub Mutex<Option<Child>>);
 
 const BACKEND_NAME: &str = "japanophile-mcp-backend.exe";
-const BACKEND_PORT: u16 = 11193;
+// Operator backend port (claimed as japanophile-mcp-native). Never the dev backend port 11193:
+// the installed app and `start.ps1` must run side by side. Keep in sync with
+// tauri.conf.json (VITE_API_BASE + CSP connect-src) and scripts/cua-nsis-config.json.
+const BACKEND_PORT: u16 = 11359;
+const BACKEND_TAG: &str = "japanophile-mcp-backend-x86_64-pc-windows-msvc.exe";
+#[cfg(windows)]
+const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 
 fn dev_backend_path() -> Option<PathBuf> {
     if !cfg!(debug_assertions) {
@@ -22,7 +28,7 @@ fn dev_backend_path() -> Option<PathBuf> {
     }
     let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("binaries")
-        .join("japanophile-mcp-backend-x86_64-pc-windows-msvc.exe");
+        .join(BACKEND_TAG);
     path.exists().then_some(path)
 }
 
@@ -38,133 +44,162 @@ fn log_line(app: &AppHandle, message: &str) {
 }
 
 fn resolve_bundled_backend(app: &AppHandle) -> Result<PathBuf, String> {
-    let mut tried = Vec::new();
-
-    if let Ok(path) = app.path().resolve(BACKEND_NAME, BaseDirectory::Resource) {
-        tried.push(path.display().to_string());
-        if path.exists() {
-            return Ok(path);
-        }
-    }
-
-    if let Ok(path) = app
+    // Only resources/: a stray copy beside the app could be an older version.
+    let path = app
         .path()
-        .resolve(
-            "resources/japanophile-mcp-backend.exe",
-            BaseDirectory::Resource,
-        )
-    {
-        tried.push(path.display().to_string());
-        if path.exists() {
-            return Ok(path);
-        }
+        .resolve(format!("resources/{BACKEND_NAME}"), BaseDirectory::Resource)
+        .map_err(|e| format!("no resource folder: {e}"))?;
+    if path.exists() {
+        return Ok(path);
     }
-
-    if let Ok(dir) = app.path().executable_dir() {
-        let path = dir.join("resources").join(BACKEND_NAME);
-        tried.push(path.display().to_string());
-        if path.exists() {
-            return Ok(path);
-        }
-    }
-
-    Err(format!(
-        "bundled backend missing from resources (tried: {})",
-        tried.join("; ")
-    ))
+    Err(format!("bundled backend missing: {}", path.display()))
 }
 
-pub fn spawn_backend(app: AppHandle, state: &BackendProcess) -> Result<String, String> {
+pub fn materialize_backend(app: &AppHandle) -> Result<PathBuf, String> {
+    if let Some(dev_path) = dev_backend_path() {
+        log_line(app, &format!("using dev backend: {}", dev_path.display()));
+        return Ok(dev_path);
+    }
+    let bundled = resolve_bundled_backend(app)?;
+    log_line(
+        app,
+        &format!("using bundled backend: {}", bundled.display()),
+    );
+    // Strip Windows extended-length prefix
+    let s = bundled.to_string_lossy().to_string();
+    let clean = s
+        .strip_prefix("\\\\?\\")
+        .map(PathBuf::from)
+        .unwrap_or(bundled.clone());
+    Ok(clean)
+}
+
+#[cfg(windows)]
+fn taskkill(args: &[&str]) {
+    use std::os::windows::process::CommandExt;
+    let _ = Command::new("taskkill.exe")
+        .args(args)
+        .creation_flags(CREATE_NO_WINDOW)
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .status();
+}
+
+/// Wait until the port can be bound; if it is taken, kill a leftover backend of this app.
+///
+/// Image-name only: never kill whoever owns the port (TAURI_PRODUCTION_PITFALLS.md section 15)
+/// and never this app's own exe (section 16 #8). Only when the port is taken, because the same
+/// exe can be another MCP client's stdio server.
+fn free_port(port: u16) -> bool {
+    for attempt in 0..240 {
+        // The same bind the backend is about to do.
+        if TcpListener::bind(("127.0.0.1", port)).is_ok() {
+            return true;
+        }
+        if attempt == 0 {
+            #[cfg(windows)]
+            taskkill(&["/F", "/T", "/IM", BACKEND_NAME]);
+        }
+        thread::sleep(Duration::from_millis(500));
+    }
+    false
+}
+
+/// Stops the backend with its whole process tree: the PyInstaller onefile exe is only a
+/// launcher, and killing it alone leaves the real server running (BUG-136).
+pub fn stop_managed_child(state: &BackendProcess) {
     if let Some(mut child) = state.0.lock().unwrap().take() {
+        // Before kill(): once the launcher is gone, /T cannot find the server through it.
+        #[cfg(windows)]
+        taskkill(&["/F", "/T", "/PID", &child.id().to_string()]);
         let _ = child.kill();
         let _ = child.wait();
     }
-    free_port(BACKEND_PORT);
+}
 
-    let backend_path = if let Some(dev_path) = dev_backend_path() {
-        log_line(&app, &format!("using dev backend: {}", dev_path.display()));
-        dev_path
-    } else {
-        let bundled = resolve_bundled_backend(&app)?;
-        log_line(
-            &app,
-            &format!("using bundled backend: {}", bundled.display()),
-        );
-        let s = bundled.to_string_lossy().to_string();
-        s.strip_prefix("\\\\?\\")
-            .map(PathBuf::from)
-            .unwrap_or(bundled)
-    };
-    let workdir = app
+pub fn spawn_backend(app: AppHandle, state: &BackendProcess) -> Result<String, String> {
+    stop_managed_child(state);
+    if !free_port(BACKEND_PORT) {
+        let msg = format!("port {BACKEND_PORT} is held by another program");
+        log_line(&app, &msg);
+        return Err(msg);
+    }
+
+    let backend_path = materialize_backend(&app)?;
+    // A start folder the user can write to: files with relative names must not land in the install folder.
+    let data_dir = app
         .path()
-        .executable_dir()
-        .unwrap_or_else(|_| {
-            backend_path
-                .parent()
-                .map(PathBuf::from)
-                .unwrap_or_else(|| PathBuf::from("."))
-        });
-
+        .app_data_dir()
+        .map_err(|e| format!("no app data folder: {e}"))?;
+    fs::create_dir_all(&data_dir)
+        .map_err(|e| format!("cannot create {}: {e}", data_dir.display()))?;
     log_line(
         &app,
         &format!(
-            "spawning {} (cwd {}) on port {BACKEND_PORT}",
+            "spawning {} on port {}",
             backend_path.display(),
-            workdir.display()
+            BACKEND_PORT
         ),
     );
 
     let mut command = Command::new(&backend_path);
     command
-        .current_dir(&workdir)
-        .env("JPN_MCP_BACKEND_PORT", BACKEND_PORT.to_string())
-        .env("JPN_MCP_HOST", "127.0.0.1")
+        .current_dir(&data_dir)
+        .args(["--host", "127.0.0.1", "--port", &BACKEND_PORT.to_string()])
+        .env("JAPANOPHILE_HTTP_PORT", BACKEND_PORT.to_string())
         .env("JPN_MCP_TAURI", "1")
-        .stdout(Stdio::null())
-        .stderr(Stdio::null());
+        // A user-wide MCP_TRANSPORT=stdio would start the backend without its web server.
+        .env("MCP_TRANSPORT", "http")
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped());
 
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
-        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
         command.creation_flags(CREATE_NO_WINDOW);
     }
 
-    let child = command
+    let mut child = command
         .spawn()
         .map_err(|e| format!("Failed to spawn {}: {e}", backend_path.display()))?;
 
+    let stdout = child.stdout.take();
+    let stderr = child.stderr.take();
     state.0.lock().unwrap().replace(child);
 
+    if let Some(out) = stdout {
+        let handle = app.clone();
+        thread::spawn(move || watch_backend_stream(out, handle));
+    }
+    if let Some(err) = stderr {
+        let handle = app.clone();
+        thread::spawn(move || watch_backend_stream(err, handle));
+    }
+
+    // Second confirmation besides the log-line match: poll the TCP port until it listens.
     let addr = SocketAddr::from_str(&format!("127.0.0.1:{BACKEND_PORT}")).unwrap();
     let app_health = app.clone();
     thread::spawn(move || {
         for attempt in 0..30 {
             thread::sleep(Duration::from_secs(2));
-            match TcpStream::connect_timeout(&addr, Duration::from_secs(2)) {
-                Ok(_) => {
-                    log_line(
-                        &app_health,
-                        &format!(
-                            "Backend health check PASSED on port {BACKEND_PORT} (attempt {})",
-                            attempt + 1
-                        ),
-                    );
-                    let _ = app_health.emit("backend-status", "ready");
-                    return;
-                }
-                Err(e) => {
-                    log_line(
-                        &app_health,
-                        &format!("Backend health check: {e} (attempt {})", attempt + 1),
-                    );
-                }
+            if TcpStream::connect_timeout(&addr, Duration::from_secs(2)).is_ok() {
+                log_line(
+                    &app_health,
+                    &format!(
+                        "health check passed on port {BACKEND_PORT} (attempt {})",
+                        attempt + 1
+                    ),
+                );
+                let _ = app_health.emit("backend-status", "ready");
+                return;
             }
         }
         log_line(
             &app_health,
             &format!(
-                "Backend health check FAILED — not listening on port {BACKEND_PORT} after 30 attempts"
+                "health check FAILED: nothing listening on port {BACKEND_PORT} after 30 attempts"
             ),
         );
         let _ = app_health.emit("backend-status", "error: backend not reachable");
@@ -173,35 +208,16 @@ pub fn spawn_backend(app: AppHandle, state: &BackendProcess) -> Result<String, S
     Ok(format!("Backend starting on port {BACKEND_PORT}"))
 }
 
-fn free_port(port: u16) {
-    #[cfg(windows)]
-    {
-        let script = format!(
-            "Get-NetTCPConnection -LocalPort {port} -ErrorAction SilentlyContinue | ForEach-Object {{ taskkill /F /PID $_.OwningProcess /T 2>$null }}"
-        );
-        let _ = Command::new("powershell.exe")
-            .args(["-NoProfile", "-Command", &script])
-            .stdout(Stdio::null())
-            .stderr(Stdio::null())
-            .status();
-
-        for _attempt in 0..30 {
-            let probe = format!(
-                "if (Get-NetTCPConnection -LocalPort {port} -State Listen -ErrorAction SilentlyContinue) {{ '1' }} else {{ '0' }}"
-            );
-            let released = Command::new("powershell.exe")
-                .args(["-NoProfile", "-Command", &probe])
-                .output()
-                .map(|o| {
-                    let out = String::from_utf8_lossy(&o.stdout);
-                    !out.trim().contains('1')
-                })
-                .unwrap_or(false);
-            if released {
-                break;
-            }
-            thread::sleep(Duration::from_millis(1000));
+fn watch_backend_stream<R: std::io::Read + Send + 'static>(stream: R, app: AppHandle) {
+    let reader = BufReader::new(stream);
+    let mut ready = false;
+    for line in reader.lines().map_while(Result::ok) {
+        log_line(&app, &line);
+        if !ready
+            && (line.contains("Uvicorn running") || line.contains("Application startup complete"))
+        {
+            ready = true;
+            let _ = app.emit("backend-status", "ready");
         }
-        thread::sleep(Duration::from_millis(300));
     }
 }

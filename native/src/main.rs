@@ -1,6 +1,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 mod backend;
-use backend::{spawn_backend, BackendProcess};
+use backend::{spawn_backend, stop_managed_child, BackendProcess};
 use tauri::{Emitter, Manager};
 
 #[tauri::command]
@@ -19,20 +19,22 @@ fn main() {
         .manage(BackendProcess(std::sync::Mutex::new(None)))
         .invoke_handler(tauri::generate_handler![start_backend])
         .setup(|app| {
+            // On its own thread: freeing the port can take a while and would freeze the window.
             let handle = app.handle().clone();
-            if let Err(e) = spawn_backend(handle.clone(), app.state::<BackendProcess>().inner()) {
-                eprintln!("Backend error: {e}");
-                let _ = handle.emit("backend-status", format!("error: {e}"));
-            }
+            std::thread::spawn(move || {
+                let state = handle.state::<BackendProcess>();
+                if let Err(e) = spawn_backend(handle.clone(), state.inner()) {
+                    eprintln!("Backend error: {e}");
+                    let _ = handle.emit("backend-status", format!("error: {e}"));
+                }
+            });
             Ok(())
         })
         .build(tauri::generate_context!())
         .expect("error building tauri application")
         .run(|app, event| {
-            if let tauri::RunEvent::Exit = event {
-                if let Some(mut child) = app.state::<BackendProcess>().0.lock().unwrap().take() {
-                    let _ = child.kill();
-                }
+            if let tauri::RunEvent::Exit | tauri::RunEvent::ExitRequested { .. } = event {
+                stop_managed_child(app.state::<BackendProcess>().inner());
             }
         });
 }
