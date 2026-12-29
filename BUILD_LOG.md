@@ -48,3 +48,18 @@ Running record for every NSIS build attempt (gate rule: no build without a log).
 - Fix: `japanophile-mcp-backend.spec` adds `assets/games` -> `japanophile_assets/games`.
 - Verified frozen exe: `/games/kanji-master.html`, `/styles.css`, `/js/theme-switcher.js` -> 200.
 - Ship: same path `Japanophile MCP_0.3.1_x64-setup.exe` (~82.5 MB in `dist/`).
+
+## 2026-12-29 - NSIS 0.4.0: build PASS
+
+- Audited against TAURI_PRODUCTION_PITFALLS.md first. Fixed before building: backend survived the app's
+  exit (BUG-136), shell needed VCRUNTIME140.dll (BUG-139), user data lay beside the backend exe
+  (now `%LOCALAPPDATA%\com.sandraschi.japanophile-mcp\data`), installed app shared port 11193 with a
+  source checkout (now 11359), UPX on, hidden imports missing.
+- `native/build.ps1` now tests the frozen exe on a free port with its own data folder: /health, help,
+  vocab search, language page, game page, webapp diagnosis, stdio MCP handshake (9 tools). All pass.
+  It no longer stops a running copy of the installed app.
+- `scripts/mcpb-pack.ps1` failures and fixes: a `.bak` file inside `mcpb/` failed the pollution check
+  (moved out); the start check reports a false failure when stdin is closed, so run it from a shell
+  with stdin open.
+- Output: `dist/japanophile-mcp-0.4.0-setup.exe` (87 MB). The Windows Sandbox test result is in
+  `cua-reports/sandbox-result.json` and in the session log of mcp-central-docs.
