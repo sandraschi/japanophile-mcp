@@ -20,6 +20,7 @@ __pycache__/
 .coverage
 *.bak
 *.bak.*
+*.bak-*
 playwright-report/
 test-results/
 glama.json

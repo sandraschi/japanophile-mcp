@@ -20,7 +20,11 @@
     { "name": "kanji", "description": "Kanji dictionary: lookup, search, by_jlpt, by_grade, by_radical, random over 13,108 entries." },
     { "name": "jlpt", "description": "JLPT quiz: next question, answer grading with progress store, session summaries." },
     { "name": "vocab", "description": "Vocabulary search over 400k entries plus jmdict; JLPT lists. Full corpus needs data/kanji.db (not bundled; kanji/JLPT seeds ship in assets)." },
-    { "name": "knowledge", "description": "Culture knowledge box: list and read 31 Japan pages (history, culture, econ, travel, 2026 snapshot)." },
+    { "name": "knowledge", "description": "Culture knowledge box: list and read 31 Japan pages (history, culture, econ, travel, 2026 snapshot) and 11 language study pages." },
+    { "name": "jp_utils", "description": "Kana and romaji conversion, Japanese era to year and back." },
+    { "name": "remember", "description": "Study streak and missed quiz questions." },
+    { "name": "crossconnect", "description": "Speech, book and media search through optional local companion servers." },
+    { "name": "webapp_ops", "description": "Page map, tour and diagnosis of the webapp." },
     { "name": "japanophile_help", "description": "Tool list, per-DB status, ports. Agents call this first." }
   ]
 }
