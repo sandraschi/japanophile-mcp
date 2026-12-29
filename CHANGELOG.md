@@ -1,7 +1,18 @@
 # CHANGELOG - japanophile-mcp
 
-## Unreleased
+## 0.4.0 (2026-12-29) - Windows installer
 
+- New: Windows installer `japanophile-mcp-0.4.0-setup.exe` with web interface, backend and `kanji.db`.
+  The app has its own backend port (11359), so it runs beside a source checkout.
+- Fixed: the app stops its whole backend on exit and replaces one left by a crash (BUG-136), and
+  starts on a PC without the Visual C++ runtime (BUG-139).
+- Changed: the installed app keeps progress and settings in
+  `%LOCALAPPDATA%\com.sandraschi.japanophile-mcp\data`; data of 0.3.1 is copied once.
+- Fixed: the dashboard keeps trying until the backend is up. Practice drills use the configured backend.
+- Fixed: the `.mcpb` contains the language pages, its own dependency list and a lock file
+  (BUG-110, BUG-138). The published v0.3.1 bundle could not start.
+- The backend exe also speaks MCP over stdio: `--stdio`.
+- Webapp formatted with Biome; pre-commit config with ruff and Biome.
 - Fixed: log entries written in the same clock tick shared an id, and the Logs page
   skipped them while polling. Ids are now unique and increasing.
 - Fixed: MCP over HTTP (`http://127.0.0.1:11193/mcp`) failed every session
@@ -15,7 +26,7 @@
 - `__version__` and the HTTP app version report 0.4.0 instead of 0.3.1.
 - Docs: page list, page counts, port and data settings match the code.
 
-## 0.4.0 (2026-10-16) - webapp_ops pilot
+### Earlier in 0.4.0 (2026-10-16): webapp_ops pilot
 
 - `webapp_ops` MCP tool (get_ui_map/tour_page/demo_webapp/diagnose_webapp,
   phase-1 static receipts) + `GET /api/ui-map` and `GET /api/webapp/diagnose`

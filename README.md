@@ -11,21 +11,21 @@
 
 Your Japanophile workstation: kanji/JLPT learning tools, Japanese culture knowledge box, travel and diary on the roadmap. First **-phile repo** (fleet doc: `mcp-central-docs/projects/japanophile-mcp/PHILE_PATTERN.md`). Polite name on listings; working title was weeaboo, retired to joke status.
 
-Ports: backend **11193**, frontend **11194**. Registered in `mcp-central-docs/operations/WEBAPP_PORTS.md`.
+## Install
 
-## Quick start (Stage 2)
+1. Download **`japanophile-mcp-0.4.0-setup.exe`** from the [latest release](https://github.com/sandraschi/japanophile-mcp/releases/latest).
+2. Run it. The installer is not code-signed, so Windows SmartScreen may warn: choose **More info > Run anyway**.
+3. Open **Japanophile MCP** from the Start menu.
+
+That is the whole workstation: web interface, backend and the full vocabulary database.
+
+**Only want the tools inside Claude Desktop (Windows)?** This registers the `.mcpb` bundle, without the app and without the large vocabulary database:
 
 ```powershell
-cd D:\Dev\repos\japanophile-mcp
-uv sync --group dev
-.\start.ps1
+irm https://github.com/sandraschi/japanophile-mcp/releases/latest/download/install.ps1 | iex
 ```
 
-Opens **http://127.0.0.1:11194** (HTTP API + MCP on **11193**). MCP-only (stdio): `uv run python -m japanophile_mcp.server`.
-
-Known issue: the published v0.3.1 `.mcpb` does not start in Claude Desktop (its manifest uses `${PWD}`, which Claude Desktop does not expand; fixed on `main`, not released yet). Build the bundle locally until 0.4.0 is released.
-
-Claude Desktop bundle: `just mcpb-pack` → `dist/japanophile-mcp-v{version}.mcpb` (see `scripts/mcpb-pack.ps1`, `mcp-central-docs/standards/MCPB_PACKAGING_STANDARDS.md`).
+The older v0.3.1 `.mcpb` does not start in Claude Desktop; replace it. More: [INSTALL.md](INSTALL.md). Running from source, ports and building: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
 ## Stage 1: MCP tools
 
@@ -44,6 +44,8 @@ Nine tools (eight portmanteau plus `japanophile_help`), dialogic returns, seeds 
 | `japanophile_help` | tool + data status | - |
 
 No structured `grammar` tool: the fleet has no vendored JLPT-graded grammar-point database (unlike Ayaka/Potto Japan), and Makino/Tsutsui's grammar dictionaries are copyrighted — fabricating one would violate the no-fake-data standard. `knowledge(collection=language)` exposes the real vendored grammar prose page instead.
+
+Client config for a source checkout (adapt the path):
 
 ```json
 { "mcpServers": { "japanophile-mcp": {
@@ -96,8 +98,7 @@ Learn tools (~15 html/js games), 31 knowledge pages, kanji/JLPT seeds vendored f
 
 ## Roadmap
 
-- Release 0.4.0 (`.mcpb`, optionally the Tauri NSIS installer, last built at 0.3.1).
 - Plan + Remember: travel planner APIs, diary, full SRS scheduler (today's `remember` tool is a missed-question queue, not SM-2/FSRS).
 - **austrophile-mcp** as second -phile template.
 
-Docs: [TOOLS](docs/TOOLS.md) - [CONFIGURATION](docs/CONFIGURATION.md) - [INSTALL](INSTALL.md) - [CONTRIBUTORS](CONTRIBUTORS.md)
+Docs: [TOOLS](docs/TOOLS.md) - [CONFIGURATION](docs/CONFIGURATION.md) - [INSTALL](INSTALL.md) - [DEVELOPMENT](docs/DEVELOPMENT.md) - [CONTRIBUTORS](CONTRIBUTORS.md)

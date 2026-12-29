@@ -12,7 +12,8 @@ Environment variables, all optional. Set them in the process environment (or the
 
 The HTTP listen address is set by arguments, not variables:
 `uv run python -m japanophile_mcp.http --port 11193 --host 127.0.0.1`.
-The data directory is fixed: `data/` in the repo, or next to the exe when frozen.
+The installed app listens on 11359. The data directory is fixed: `data/` in the repo, or
+`%LOCALAPPDATA%\com.sandraschi.japanophile-mcp\data` for the installed app.
 
 DB resolution order: `data/<name>` then `assets/seed/<name>`, read-only URIs.
 Seeds: kanji_database.db (2.6MB), jlpt_questions.db (0.23MB) - committed.

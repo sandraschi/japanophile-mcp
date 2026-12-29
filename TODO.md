@@ -27,7 +27,7 @@
 
 ## Next: release
 
-- [ ] Release 0.4.0: the published v0.3.1 `.mcpb` cannot start in Claude Desktop (BUG-110)
+- [x] Release 0.4.0 with Windows installer; replaces the v0.3.1 `.mcpb` that cannot start (BUG-110)
 - [ ] Test the Voice Command Bus route end to end now that `/mcp` works
 
 ## Next (Stage 4: Plan + Remember)

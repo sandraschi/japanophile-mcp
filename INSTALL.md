@@ -1,20 +1,43 @@
 # INSTALL japanophile-mcp
 
-## Fastest (local checkout)
+## Windows app (recommended)
+
+1. Download `japanophile-mcp-0.4.0-setup.exe` from the
+   [latest release](https://github.com/sandraschi/japanophile-mcp/releases/latest).
+2. Run it. The installer is not code-signed, so Windows SmartScreen may warn: choose
+   **More info > Run anyway**.
+3. Open **Japanophile MCP** from the Start menu. The first start takes a little longer.
+
+This installs the whole workstation with the full vocabulary database. It needs the Microsoft Edge
+WebView2 runtime, which Windows 11 already has.
+
+Your quiz progress and settings are kept in `%LOCALAPPDATA%\com.sandraschi.japanophile-mcp\data`.
+Updating keeps them. Progress of an installed 0.3.1 is copied there at the first start.
+
+Optional: Chat needs a local or cloud LLM (Settings). Reading aloud, Library and media search need the
+companion servers listed in [docs/CONFIGURATION.md](docs/CONFIGURATION.md).
+
+## Claude Desktop only
+
+The `.mcpb` bundle adds the MCP tools to Claude Desktop. It does not install the app, and it does
+not contain the large vocabulary database: `vocab` searches then return a missing-data message, while
+kanji, JLPT quiz and knowledge pages work.
+
+In PowerShell:
 
 ```powershell
-cd D:\Dev\repos\japanophile-mcp
-uv sync --group dev
-pwsh -File scripts/ensure_data.ps1
-uv run pytest -q
+irm https://github.com/sandraschi/japanophile-mcp/releases/latest/download/install.ps1 | iex
 ```
 
-## Learning corpora (required for full vocab / examples)
+Or download `japanophile-mcp-0.4.0.mcpb` from the release and open it with Claude Desktop.
+The v0.3.1 bundle does not start; replace it.
+
+## Learning corpora in a source checkout
 
 Committed under `data/` (see `data/README.md`):
 
-- `kanji.db` (~135MB) — vocab, jmdict, Tatoeba examples, jlpt_vocabulary
-- `wakan_vocab.json` (~33MB) — extended vocab JSON (future tools)
+- `kanji.db` (~135MB) - vocab, jmdict, Tatoeba examples, jlpt_vocabulary
+- `wakan_vocab.json` (~33MB) - extended vocab JSON (future tools)
 
 `kanji.db` is stored in Git LFS. If vocab reports it missing after a clone, install
 Git LFS and run `git lfs pull`.
@@ -24,18 +47,6 @@ historical donor checkout, then commit.
 Without `kanji.db`, `vocab` and example APIs return a clear missing-data message.
 Kanji lookup, JLPT quiz, and knowledge pages work from `assets/seed/`.
 
-## Claude Desktop
+## Running from source
 
-```json
-{ "mcpServers": { "japanophile-mcp": {
-  "command": "uv",
-  "args": ["run", "--directory", "D:\\Dev\\repos\\japanophile-mcp",
-           "python", "-m", "japanophile_mcp.server"] } } }
-```
-
-Or install the bundle: `just mcpb-pack`, then drag `dist/japanophile-mcp-v*.mcpb` onto Claude Desktop.
-
-## Ports
-
-Backend 11193 (Stage 2 HTTP), frontend 11194 (Stage 2 webapp). Registered in
-mcp-central-docs/operations/WEBAPP_PORTS.md.
+See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md), also for ports and building.
