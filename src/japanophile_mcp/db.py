@@ -2,22 +2,42 @@
 
 from __future__ import annotations
 
+import os
 import shutil
 import sqlite3
 import sys
 from pathlib import Path
 
 if getattr(sys, "frozen", False):
-    # PyInstaller sidecar: assets bundled under japanophile_assets/, user data
-    # next to the executable (Tauri resources dir).
+    # PyInstaller sidecar: assets bundled under japanophile_assets/, user data in
+    # %LOCALAPPDATA% so that updates and uninstalls do not touch it.
     _BASE = Path(sys.executable).resolve().parent
     REPO_ROOT = Path(getattr(sys, "_MEIPASS", str(_BASE)))
     ASSET_ROOT = REPO_ROOT / "japanophile_assets"
-    DATA_DIR = _BASE / "data"
+    DATA_DIR = (
+        Path(os.getenv("LOCALAPPDATA", str(_BASE))) / "com.sandraschi.japanophile-mcp" / "data"
+    )
+    OLD_DATA_DIR = _BASE / "data"
 else:
     REPO_ROOT = Path(__file__).resolve().parents[2]
     ASSET_ROOT = REPO_ROOT / "assets"
     DATA_DIR = REPO_ROOT / "data"
+    OLD_DATA_DIR = None
+
+
+def adopt_old_data(old: Path, new: Path) -> None:
+    """Copy progress and settings that installers up to 0.3.1 kept beside the backend exe."""
+    if new.exists() or not old.is_dir():
+        return
+    new.mkdir(parents=True)
+    for name in ("progress.db", "llm_settings.json", "llm_keys.json", "user_prefs.json"):
+        if (old / name).is_file():
+            shutil.copy2(old / name, new / name)
+
+
+if OLD_DATA_DIR:
+    adopt_old_data(OLD_DATA_DIR, DATA_DIR)
+
 SEED_DIR = ASSET_ROOT / "seed"
 LANGUAGE_DIR = ASSET_ROOT / "language"
 

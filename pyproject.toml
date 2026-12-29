@@ -34,7 +34,8 @@ packages = ["src/japanophile_mcp"]
 [tool.ruff]
 line-length = 100
 target-version = "py311"
-extend-exclude = [".venv", "webapp", "mcpb", "docs", "assets"]
+# cua-smoke.py and smoke_stdio.py are copied from the fleet and follow its rules.
+extend-exclude = [".venv", "webapp", "mcpb", "docs", "assets", "scripts/cua-smoke.py", "scripts/smoke_stdio.py"]
 
 [tool.ruff.lint.per-file-ignores]
 "src/japanophile_mcp/activity_log.py" = ["BLE001"]

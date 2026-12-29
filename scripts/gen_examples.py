@@ -66,7 +66,7 @@ def main() -> None:
     for i in range(5):
         r = call(server.kanji, "random", limit=2)
         out.append(ex("kanji", "random", {"limit": 2}, r,
-                      "Drill draw #{}.".format(i + 1)))
+                      f"Drill draw #{i + 1}."))
 
     for lvl in ["N5", "N4", "N3", "N2", "N1"]:
         r = call(server.jlpt, "next", level=lvl)
@@ -123,8 +123,8 @@ def main() -> None:
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
-    print("wrote {} examples to {}".format(len(out), OUT))
-    assert len(out) >= 100, "need >=100 examples, got {}".format(len(out))
+    print(f"wrote {len(out)} examples to {OUT}")
+    assert len(out) >= 100, f"need >=100 examples, got {len(out)}"
 
 
 if __name__ == "__main__":

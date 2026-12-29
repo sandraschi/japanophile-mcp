@@ -7,7 +7,7 @@ site_pkgs = os.path.abspath(".venv/Lib/site-packages")
 if site_pkgs not in sys.path:
     sys.path.insert(0, site_pkgs)
 
-from PyInstaller.utils.hooks import copy_metadata
+from PyInstaller.utils.hooks import collect_submodules, copy_metadata
 
 datas = [
     ("src/japanophile_mcp", "japanophile_mcp"),
@@ -16,6 +16,8 @@ datas = [
     ("assets/language", "japanophile_assets/language"),
     ("assets/games", "japanophile_assets/games"),
     ("skills", "japanophile_assets/skills"),
+    ("webapp/public/ui-map.json", "webapp/public"),
+    ("webapp/dist/index.html", "webapp/dist"),
 ]
 for _corpus in ("data/kanji.db", "data/wakan_vocab.json"):
     if os.path.isfile(_corpus):
@@ -40,7 +42,14 @@ hiddenimports = [
     "japanophile_mcp.http",
     "japanophile_mcp.compat",
     "japanophile_mcp.db",
+    "_strptime",
+    "_datetime",
+    "cachetools",
+    "joserfc",
+    "joserfc.jwk",
+    "joserfc.jwt",
 ]
+hiddenimports += collect_submodules("japanophile_mcp") + collect_submodules("key_value")
 
 a = Analysis(
     ["run_server.py"],
@@ -52,7 +61,7 @@ a = Analysis(
     hooksconfig={},
     runtime_hooks=[],
     excludes=["tkinter", "matplotlib", "pandas", "scipy", "torch", "tensorflow"],
-    noarchive=False,
+    noarchive=True,
     optimize=0,
 )
 pyz = PYZ(a.pure)
@@ -67,7 +76,7 @@ exe = EXE(
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
-    upx=True,
+    upx=False,
     upx_exclude=[],
     runtime_tmpdir=None,
     console=True,

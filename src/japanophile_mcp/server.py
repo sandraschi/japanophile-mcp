@@ -27,6 +27,7 @@ from .db import (
     resolve_data_file,
     resolve_db,
 )
+from .webapp_ops import BACKEND_PORT
 
 mcp = FastMCP("japanophile-mcp")
 
@@ -863,7 +864,7 @@ def japanophile_help() -> dict:
             "metrics": metrics,
             "knowledge_pages": pages,
             "language_pages": language_pages,
-            "ports": {"backend": 11193, "frontend": 11194},
+            "ports": {"backend": BACKEND_PORT, "frontend": 11194},
         },
     )
 

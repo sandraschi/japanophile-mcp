@@ -17,13 +17,13 @@ import json
 import logging
 import os
 from datetime import UTC, datetime
-from pathlib import Path
+
+from .db import REPO_ROOT as _REPO_ROOT
 
 log = logging.getLogger(__name__)
 
 OPERATIONS = ("get_ui_map", "tour_page", "demo_webapp", "diagnose_webapp")
 
-_REPO_ROOT = Path(__file__).resolve().parents[2]
 _PUBLIC_MAP = _REPO_ROOT / "webapp" / "public" / "ui-map.json"
 
 BACKEND_PORT = int(os.getenv("JAPANOPHILE_HTTP_PORT", "11193"))
