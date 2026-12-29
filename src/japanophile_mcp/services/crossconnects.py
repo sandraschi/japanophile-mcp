@@ -123,7 +123,11 @@ def library_search(query: str = "", tag: str = "", limit: int = 20) -> dict:
         }
         for item in items
     ]
-    return {"success": True, "message": f"{len(slim)} book(s) in your Calibre library.", "data": slim}
+    return {
+        "success": True,
+        "message": f"{len(slim)} book(s) in your Calibre library.",
+        "data": slim,
+    }
 
 
 def media_search(query: str, media_type: str = "", limit: int = 20) -> dict:
@@ -158,5 +162,9 @@ def media_search(query: str, media_type: str = "", limit: int = 20) -> dict:
         }
         for item in items
     ]
-    message = f"{len(slim)} result(s)." if wanted else (data or {}).get("message", f"{len(slim)} result(s).")
+    message = (
+        f"{len(slim)} result(s)."
+        if wanted
+        else (data or {}).get("message", f"{len(slim)} result(s).")
+    )
     return {"success": True, "message": message, "data": slim}

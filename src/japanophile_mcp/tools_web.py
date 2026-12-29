@@ -19,9 +19,8 @@ def _tool_row(tool) -> dict:
         else {"type": "object", "properties": {}}
     )
     ann = getattr(tool, "annotations", None)
-    annotations = (
-        ann.model_dump() if hasattr(ann, "model_dump") else (ann if isinstance(ann, dict) else None)
-    )
+    dump = getattr(ann, "model_dump", None)
+    annotations = dump() if dump is not None else (ann if isinstance(ann, dict) else None)
     tags = getattr(tool, "tags", None) or []
     return {
         "name": tool.name,
