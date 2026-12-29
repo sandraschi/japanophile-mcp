@@ -43,7 +43,8 @@ export default function Dashboard() {
 
 	useEffect(() => {
 		let cancelled = false;
-		(async () => {
+		let retry: number | undefined;
+		const load = async () => {
 			try {
 				const prefs = await resolvePrefs().catch(() => loadPrefsLocal());
 				const [helpRes, progRes] = await Promise.all([
@@ -53,17 +54,23 @@ export default function Dashboard() {
 				if (cancelled) return;
 				const inner = helpRes.data as HelpPayload;
 				setPayload(inner);
+				setError("");
 				if (progRes?.success && progRes.data) {
 					setQuiz(progRes.data as QuizProgress);
 				}
 			} catch (e) {
-				if (!cancelled) setError(e instanceof Error ? e.message : String(e));
+				if (cancelled) return;
+				setError(e instanceof Error ? e.message : String(e));
+				// The installed app opens its window before the backend is up.
+				retry = window.setTimeout(load, 3000);
 			} finally {
 				if (!cancelled) setLoading(false);
 			}
-		})();
+		};
+		load();
 		return () => {
 			cancelled = true;
+			window.clearTimeout(retry);
 		};
 	}, []);
 
@@ -89,7 +96,7 @@ export default function Dashboard() {
 				]
 					.filter(Boolean)
 					.join(" · ")
-			: "Start the backend to see live counts.";
+			: "Waiting for the backend.";
 
 	return (
 		<div className="max-w-5xl space-y-8">
@@ -160,8 +167,8 @@ export default function Dashboard() {
 					className="rounded-lg border border-red-800/80 bg-red-950/40 px-4 py-3 text-sm text-red-200"
 					data-testid="backend-error"
 				>
-					Backend unreachable: {error}. Start{" "}
-					<code className="text-red-100">.\start.ps1</code> (API on 11193).
+					Backend not reachable yet: {error}. Trying again every few seconds.
+					{import.meta.env.DEV ? " From source: run start.ps1." : ""}
 				</div>
 			)}
 

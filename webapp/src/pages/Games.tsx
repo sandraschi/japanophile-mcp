@@ -1,3 +1,4 @@
+import { BACKEND } from "@/lib/api";
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 
@@ -58,7 +59,7 @@ export default function Games() {
 			<iframe
 				data-testid="game-frame"
 				title={current}
-				src={`http://127.0.0.1:11193/games/${current}`}
+				src={`${BACKEND}/games/${current}`}
 				className="h-[70vh] w-full rounded border border-zinc-800 bg-zinc-900"
 			/>
 		</div>

@@ -74,7 +74,8 @@ export default function Tools() {
 						{loading
 							? "Loading…"
 							: `${filtered.length} of ${tools.length} tools`}{" "}
-						— API playground for agents (same surface as Cursor / Claude Desktop).
+						- API playground for agents (same surface as Cursor / Claude
+						Desktop).
 					</p>
 				</div>
 				<input

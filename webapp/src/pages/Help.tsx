@@ -8,6 +8,7 @@ import {
 	REPO_LICENSE_URL,
 	VENDORED_CREDIT,
 } from "@/content/legal";
+import { BACKEND } from "@/lib/api";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 
@@ -280,7 +281,8 @@ export default function Help() {
 						.
 					</Section>
 					<Section title="Practice">
-						Drills (kanji table, exam tests, flashcards…) on port 11193.
+						Drills (kanji table, exam tests, flashcards…), served by the local
+						backend.
 					</Section>
 					<Section title="Chat">
 						Backend LLM proxy with japanophile-expert system prompt. Configure
@@ -301,10 +303,10 @@ export default function Help() {
 				<div data-testid="help-panel-technical">
 					<Section title="Ports">
 						Backend (API, games, know static):{" "}
-						<code className="rounded bg-zinc-800 px-1">11193</code>. Frontend
-						(Vite): <code className="rounded bg-zinc-800 px-1">11194</code>. Do
-						not use 11191/11192 on this machine (Open WebUI / registry
-						conflict).
+						<code className="rounded bg-zinc-800 px-1">{BACKEND}</code>.
+						Frontend (Vite, source checkout only):{" "}
+						<code className="rounded bg-zinc-800 px-1">11194</code>. Do not use
+						11191/11192 on this machine (Open WebUI / registry conflict).
 					</Section>
 					<Section title="Data files">
 						<code className="rounded bg-zinc-800 px-1">data/kanji.db</code>,{" "}

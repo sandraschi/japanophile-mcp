@@ -133,9 +133,10 @@ export default function Diary() {
 							</span>
 						</div>
 						<p className="mt-2 text-sm text-[var(--app-muted-fg)]">
-							Immich holds the real travel archive (RAW/JPEG, albums, map, faces).{" "}
-							{IMMICH_MCP.name} exposes MCP tools plus a fleet dashboard for search,
-							upload, and chat-friendly thumbnails — not duplicated inside japanophile.
+							Immich holds the real travel archive (RAW/JPEG, albums, map,
+							faces). {IMMICH_MCP.name} exposes MCP tools plus a fleet dashboard
+							for search, upload, and chat-friendly thumbnails - not duplicated
+							inside japanophile.
 						</p>
 						<ul className="mt-3 flex flex-wrap gap-3 text-sm">
 							<li>
@@ -225,8 +226,9 @@ export default function Diary() {
 				<div data-testid="diary-study">
 					<p className="mb-4 max-w-2xl text-sm text-[var(--app-muted-fg)]">
 						Quiz progress in{" "}
-						<code className="text-[var(--app-fg)]">data/progress.db</code> for session{" "}
-						<code className="text-[var(--app-fg)]">{session}</code> (change in{" "}
+						<code className="text-[var(--app-fg)]">data/progress.db</code> for
+						session <code className="text-[var(--app-fg)]">{session}</code>{" "}
+						(change in{" "}
 						<Link to="/settings" className="text-violet-500 hover:underline">
 							Settings
 						</Link>
@@ -242,8 +244,8 @@ export default function Diary() {
 						</h3>
 						{progress ? (
 							<p className="text-[var(--app-muted-fg)]">
-								{progress.correct}/{progress.answered} correct in this session. Take
-								quizzes on{" "}
+								{progress.correct}/{progress.answered} correct in this session.
+								Take quizzes on{" "}
 								<Link to="/learn" className="text-violet-500 hover:underline">
 									Learn
 								</Link>

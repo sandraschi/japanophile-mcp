@@ -1,10 +1,10 @@
+import { KnowledgeArticleView } from "@/components/KnowledgeArticleView";
+import { PageTabs } from "@/components/PageTabs";
 import {
 	KyotoPhotoGallery,
 	NikkoPhotoGallery,
 	TokyoPhotoGallery,
 } from "@/components/TravelPhotoGallery";
-import { KnowledgeArticleView } from "@/components/KnowledgeArticleView";
-import { PageTabs } from "@/components/PageTabs";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 
@@ -793,9 +793,9 @@ export default function Travel() {
 								<b>Kamakura</b> — Great Buddha, Enoden coastal tram (~1 hr).
 							</li>
 							<li>
-								<b>Nikko</b> — UNESCO shrine district and{" "}
-								<b>Toshogu</b>, memorial to Tokugawa Ieyasu (first shogun): gold,
-								carved gates, cedar approach (see{" "}
+								<b>Nikko</b> - UNESCO shrine district and <b>Toshogu</b>,
+								memorial to Tokugawa Ieyasu (first shogun): gold, carved gates,
+								cedar approach (see{" "}
 								<button
 									type="button"
 									className="text-violet-400 underline"
@@ -885,8 +885,8 @@ export default function Travel() {
 						<ul className="list-disc space-y-2 pl-5">
 							<li>
 								<b>Fushimi Inari</b> — torii tunnels up the mountain. Skip the
-								“must arrive at dawn” crowd advice: at <b>nightfall</b> the gates
-								glow, the forest goes quiet, and the mood is indescribably
+								“must arrive at dawn” crowd advice: at <b>nightfall</b> the
+								gates glow, the forest goes quiet, and the mood is indescribably
 								romantic (bring a light for steps, check closing times on busy
 								holidays).
 							</li>
@@ -989,9 +989,9 @@ export default function Travel() {
 						<p>
 							<b>Nikko</b> sits in the mountains of Tochigi Prefecture, roughly
 							2 hours north of Tokyo. The town is famous for a cluster of
-							shrines and temples registered as a{" "}
-							<b>UNESCO World Heritage</b> site — not one building but a sacred
-							landscape of cedars, rivers, and lacquer. Most visitors come for{" "}
+							shrines and temples registered as a <b>UNESCO World Heritage</b>{" "}
+							site - not one building but a sacred landscape of cedars, rivers,
+							and lacquer. Most visitors come for{" "}
 							<b>Nikko Toshogu (日光東照宮)</b>, the memorial shrine of{" "}
 							<b>Tokugawa Ieyasu</b>, founder of the Edo shogunate.
 						</p>
@@ -999,15 +999,15 @@ export default function Travel() {
 					</Section>
 					<Section title="Tokugawa Ieyasu and why the shrine looks like this">
 						<p>
-							<b>Ieyasu</b> (1543–1616) survived the Warring States period,
-							won the Battle of Sekigahara (1600), and became the first{" "}
+							<b>Ieyasu</b> (1543–1616) survived the Warring States period, won
+							the Battle of Sekigahara (1600), and became the first{" "}
 							<b>Tokugawa shogun</b> in 1603, ruling from Edo (today&apos;s
-							Tokyo). His line held power until 1868. In his will he asked to
-							be enshrined in Nikko as a <b>kami</b> (Shinto deity). His
-							grandson <b>Tokugawa Iemitsu</b> rebuilt Toshogu in the 1630s
-							into the lavish complex you see now — gold leaf, vivid color, and
-							countless carvings. The message was political: no regional{" "}
-							<b>daimyo</b> should outshine the Tokugawa, even in death.
+							Tokyo). His line held power until 1868. In his will he asked to be
+							enshrined in Nikko as a <b>kami</b> (Shinto deity). His grandson{" "}
+							<b>Tokugawa Iemitsu</b> rebuilt Toshogu in the 1630s into the
+							lavish complex you see now - gold leaf, vivid color, and countless
+							carvings. The message was political: no regional <b>daimyo</b>{" "}
+							should outshine the Tokugawa, even in death.
 						</p>
 						<p className="text-xs text-zinc-500">
 							Today Toshogu is active worship (Shinto-Buddhist syncretism), not
@@ -1044,8 +1044,8 @@ export default function Travel() {
 							</li>
 							<li>
 								<b>Okusha (奥社)</b> — Ieyasu&apos;s mausoleum path uphill
-								through cedars; bronze urn holds the shogun. The quietest,
-								most restrained part of the site.
+								through cedars; bronze urn holds the shogun. The quietest, most
+								restrained part of the site.
 							</li>
 						</ul>
 						<p className="text-xs text-zinc-500">
@@ -1056,10 +1056,9 @@ export default function Travel() {
 					<Section title="Getting there from Tokyo">
 						<ul className="list-disc space-y-2 pl-5">
 							<li>
-								<b>Tobu Railway</b> — frequent service from Asakusa or
-								Skytree area to Tobu-Nikko; World Heritage passes sometimes
-								bundle train plus local buses (check current Tobu offers before
-								you buy).
+								<b>Tobu Railway</b> - frequent service from Asakusa or Skytree
+								area to Tobu-Nikko; World Heritage passes sometimes bundle train
+								plus local buses (check current Tobu offers before you buy).
 							</li>
 							<li>
 								<b>JR</b> — Tohoku Shinkansen to Utsunomiya, then JR Nikko Line
@@ -1142,20 +1141,22 @@ export default function Travel() {
 						<p>
 							Retail here is layered: <b>vending machines</b> on every block,
 							<b> konbini</b> for meals, <b>depachika</b> basements for gifts,
-							<b> shotengai</b> arcades for locals, and whole streets that sell one
-							category (books, electronics, figures). Budget weirdness lives at{" "}
-							<b>Don Quijote</b>; collectors haunt <b>Book Off</b> and music shops
-							that still feel alive.
+							<b> shotengai</b> arcades for locals, and whole streets that sell
+							one category (books, electronics, figures). Budget weirdness lives
+							at <b>Don Quijote</b>; collectors haunt <b>Book Off</b> and music
+							shops that still feel alive.
 						</p>
 					</Section>
 					<Section title="Vending machines (自動販売機)">
 						<ul className="list-disc space-y-2 pl-5">
 							<li>
-								<b>Jidōhanbaiki</b> — hot and cold drinks, snacks, ice cream, sometimes
-								umbrellas, eggs, or regional one-offs; trust and restocking make density absurd vs the West.
+								<b>Jidōhanbaiki</b> - hot and cold drinks, snacks, ice cream,
+								sometimes umbrellas, eggs, or regional one-offs; trust and
+								restocking make density absurd vs the West.
 							</li>
 							<li>
-								Photo-worthy but functional — mountaintops, shrines, suburban bus stops.
+								Photo-worthy but functional - mountaintops, shrines, suburban
+								bus stops.
 							</li>
 							<li>
 								Pair with{" "}
@@ -1172,23 +1173,28 @@ export default function Travel() {
 					<Section title="Department stores & shotengai">
 						<ul className="list-disc space-y-2 pl-5">
 							<li>
-								<b>Depachika (デパ地下)</b> — Mitsukoshi, Isetan, Takashimaya basement food halls; omiyage packaging as art.
+								<b>Depachika (デパ地下)</b> - Mitsukoshi, Isetan, Takashimaya
+								basement food halls; omiyage packaging as art.
 							</li>
 							<li>
-								<b>Shotengai (商店街)</b> — roofed shopping streets, mom-and-pop mix; Yanaka Ginza, Kawagoe, your neighborhood arcade.
+								<b>Shotengai (商店街)</b> - roofed shopping streets, mom-and-pop
+								mix; Yanaka Ginza, Kawagoe, your neighborhood arcade.
 							</li>
 						</ul>
 					</Section>
 					<Section title="Don Quijote, Book Off, music">
 						<ul className="list-disc space-y-2 pl-5">
 							<li>
-								<b>Don Quijote (Donki)</b> — late-night discount maze; tax-free, snacks, kitsch, luggage in tourist zones.
+								<b>Don Quijote (Donki)</b> - late-night discount maze; tax-free,
+								snacks, kitsch, luggage in tourist zones.
 							</li>
 							<li>
-								<b>Book Off / Hard Off</b> — used books, manga, games, cameras, instruments; resale culture is serious.
+								<b>Book Off / Hard Off</b> - used books, manga, games, cameras,
+								instruments; resale culture is serious.
 							</li>
 							<li>
-								<b>Tower Records, Disk Union, HMV</b> — physical music still thrives; genre floors and vinyl dives.
+								<b>Tower Records, Disk Union, HMV</b> - physical music still
+								thrives; genre floors and vinyl dives.
 							</li>
 						</ul>
 					</Section>
@@ -1198,7 +1204,8 @@ export default function Travel() {
 								<b>Jimbocho</b> — book row (Tokyo).
 							</li>
 							<li>
-								<b>Akihabara / Nakano Broadway</b> — electronics, retro games, figures.
+								<b>Akihabara / Nakano Broadway</b> - electronics, retro games,
+								figures.
 							</li>
 							<li>
 								<b>Nipponbashi (Osaka)</b> — Den Den Town.
@@ -1484,23 +1491,25 @@ export default function Travel() {
 					</Section>
 					<Section title="Police & criminal justice (context)">
 						<p>
-							Japan is safe and koban boxes are everywhere, but the justice system is
-							not like Western TV court drama. Prosecutors only indict when they
-							expect conviction; confessions historically dominated trials; the death
-							penalty is hanging, still used for the worst murders, with long isolated
-							waits on death row — and late exonerations after decades do happen.
+							Japan is safe and koban boxes are everywhere, but the justice
+							system is not like Western TV court drama. Prosecutors only indict
+							when they expect conviction; confessions historically dominated
+							trials; the death penalty is hanging, still used for the worst
+							murders, with long isolated waits on death row - and late
+							exonerations after decades do happen.
 						</p>
 						<ul className="list-disc space-y-2 pl-5 text-sm">
 							<li>
-								<b>Koban (交番)</b> — neighborhood police box; bike patrols with the
-								white <b>keibo (警棒)</b> baton.
+								<b>Koban (交番)</b> - neighborhood police box; bike patrols with
+								the white <b>keibo (警棒)</b> baton.
 							</li>
 							<li>
-								<b>110</b> police / <b>119</b> ambulance. Carry passport or residence
-								card; ask for embassy if arrested.
+								<b>110</b> police / <b>119</b> ambulance. Carry passport or
+								residence card; ask for embassy if arrested.
 							</li>
 							<li>
-								<b>Drugs & knives</b> — harsh; do not assume a warning for tourists.
+								<b>Drugs & knives</b> - harsh; do not assume a warning for
+								tourists.
 							</li>
 						</ul>
 						<p>

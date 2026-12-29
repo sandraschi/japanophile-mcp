@@ -1,11 +1,11 @@
 import { api } from "@/lib/api";
 import {
+	type UserPrefs,
 	loadPrefsLocal,
 	resolvePrefs,
 	subscribePrefs,
-	type UserPrefs,
 } from "@/lib/prefs";
-import { readStoredTheme, toggleTheme, type ThemeMode } from "@/lib/theme";
+import { type ThemeMode, readStoredTheme, toggleTheme } from "@/lib/theme";
 import {
 	ChevronDown,
 	Grid3X3,
@@ -48,19 +48,22 @@ export function AppTopbar() {
 
 	useEffect(() => {
 		let cancelled = false;
+		let id: number | undefined;
 		const poll = async () => {
+			let wait = 15000;
 			try {
 				await api.health();
 				if (!cancelled) setBackend("online");
 			} catch {
+				wait = 3000;
 				if (!cancelled) setBackend("offline");
 			}
+			if (!cancelled) id = window.setTimeout(poll, wait);
 		};
 		poll();
-		const id = window.setInterval(poll, 15000);
 		return () => {
 			cancelled = true;
-			window.clearInterval(id);
+			window.clearTimeout(id);
 		};
 	}, []);
 
@@ -94,7 +97,9 @@ export function AppTopbar() {
 				type="button"
 				onClick={onThemeClick}
 				className="flex h-9 w-9 items-center justify-center rounded-md border border-[var(--app-border)] text-[var(--app-muted-fg)] transition-colors hover:bg-[var(--app-muted)] hover:text-[var(--app-fg)]"
-				title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+				title={
+					theme === "dark" ? "Switch to light mode" : "Switch to dark mode"
+				}
 				aria-label="Toggle light and dark mode"
 				data-testid="theme-toggle"
 			>
