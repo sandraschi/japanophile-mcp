@@ -90,6 +90,12 @@ def build_app() -> FastAPI:
     register_activity_middleware(app)
     log_activity("system", "japanophile-mcp HTTP bridge ready", level="INFO")
 
+    from .request_log import LOG_PATH, RequestLog, RequestLogMiddleware
+
+    request_log = RequestLog()
+    app.add_middleware(RequestLogMiddleware, log=request_log)
+    app.add_api_route(LOG_PATH, request_log.snapshot, methods=["GET"])
+
     @app.get("/health")
     def health() -> dict:
         return {"ok": True, "repo": "japanophile-mcp", "stage": 2}

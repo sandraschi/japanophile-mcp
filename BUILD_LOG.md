@@ -61,5 +61,7 @@ Running record for every NSIS build attempt (gate rule: no build without a log).
 - `scripts/mcpb-pack.ps1` failures and fixes: a `.bak` file inside `mcpb/` failed the pollution check
   (moved out); the start check reports a false failure when stdin is closed, so run it from a shell
   with stdin open.
+- First sandbox run failed: the backend had no `/api/v1/request-log`, so the screen test stopped before its
+  uninstall step. Added the endpoint (module from docker-mcp) and rebuilt.
 - Output: `dist/japanophile-mcp-0.4.0-setup.exe` (87 MB). The Windows Sandbox test result is in
   `cua-reports/sandbox-result.json` and in the session log of mcp-central-docs.

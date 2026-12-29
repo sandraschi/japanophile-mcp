@@ -12,6 +12,7 @@
 - Fixed: the `.mcpb` contains the language pages, its own dependency list and a lock file
   (BUG-110, BUG-138). The published v0.3.1 bundle could not start.
 - The backend exe also speaks MCP over stdio: `--stdio`.
+- New: `GET /api/v1/request-log` lists recent requests (method, path, origin, status); the installer test uses it.
 - Webapp formatted with Biome; pre-commit config with ruff and Biome.
 - Fixed: log entries written in the same clock tick shared an id, and the Logs page
   skipped them while polling. Ids are now unique and increasing.
