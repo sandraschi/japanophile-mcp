@@ -1,18 +1,22 @@
 # CONFIGURATION - japanophile-mcp
 
-`.env` (copy from `.env.example`, all optional):
+Environment variables, all optional. Set them in the process environment (or the
+`env` block of the MCP client config); the server does not load a `.env` file.
 
 | Var | Default | Notes |
 |---|---|---|
-| JPN_MCP_BACKEND_PORT | 11193 | Stage 2 HTTP surface |
-| JPN_MCP_DATA_DIR | data | runtime DBs + progress.db |
+| JAPANOPHILE_HTTP_PORT | 11193 | Port `webapp_ops` probes for the backend. Does not change the listen port |
 | SPEECH_MCP_URL | http://127.0.0.1:10909 | TTS peer for `crossconnect(speak)` and `/api/crossconnect/speak.wav` |
 | CALIBRE_MCP_URL | http://127.0.0.1:10720 | Library peer for `crossconnect(library_search)` |
 | PLEX_MCP_URL | http://127.0.0.1:10740 | Media peer for `crossconnect(media_search)` |
 
+The HTTP listen address is set by arguments, not variables:
+`uv run python -m japanophile_mcp.http --port 11193 --host 127.0.0.1`.
+The data directory is fixed: `data/` in the repo, or next to the exe when frozen.
+
 DB resolution order: `data/<name>` then `assets/seed/<name>`, read-only URIs.
 Seeds: kanji_database.db (2.6MB), jlpt_questions.db (0.23MB) - committed.
-Big: kanji.db (135MB), wakan_vocab.json (33MB) - fetched, gitignored.
+Big: kanji.db (135MB), wakan_vocab.json (33MB) - committed in data/.
 Progress: data/progress.db, created on first `jlpt/answer`, seeds untouched.
 
 ## Crossconnects

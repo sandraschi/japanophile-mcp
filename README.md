@@ -1,7 +1,7 @@
 # japanophile-mcp
 
 <p align="center">
-  <a href="https://github.com/sandraschi/japanophile-mcp/releases/tag/v0.4.0"><img src="https://img.shields.io/github/v/release/sandraschi/japanophile-mcp?style=flat-square" alt="Release"></a>
+  <a href="https://github.com/sandraschi/japanophile-mcp/releases"><img src="https://img.shields.io/github/v/release/sandraschi/japanophile-mcp?style=flat-square" alt="Release"></a>
   <a href="https://github.com/casey/just"><img src="https://img.shields.io/badge/just-ready_to_go-7c5cfc?style=flat-square&logo=just&logoColor=white" alt="Just"></a>
   <a href="https://python.org"><img src="https://img.shields.io/badge/Python-3.11+-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python"></a>
   <a href="https://github.com/PrefectHQ/fastmcp"><img src="https://img.shields.io/badge/FastMCP-3.4%2B-7c5cfc?style=flat-square" alt="FastMCP"></a>
@@ -23,18 +23,20 @@ uv sync --group dev
 
 Opens **http://127.0.0.1:11194** (HTTP API + MCP on **11193**). MCP-only (stdio): `uv run python -m japanophile_mcp.server`.
 
+Known issue: the published v0.3.1 `.mcpb` does not start in Claude Desktop (its manifest uses `${PWD}`, which Claude Desktop does not expand; fixed on `main`, not released yet). Build the bundle locally until 0.4.0 is released.
+
 Claude Desktop bundle: `just mcpb-pack` → `dist/japanophile-mcp-v{version}.mcpb` (see `scripts/mcpb-pack.ps1`, `mcp-central-docs/standards/MCPB_PACKAGING_STANDARDS.md`).
 
 ## Stage 1: MCP tools
 
-Eight portmanteau tools, dialogic returns, seeds in `assets/seed/`, learning corpora in `data/` (committed). Deliberately thin on the MCP side by design — this repo is primarily a human webapp (quizzes, games, reading), MCP tools are the agent-facing afterthought, not the product. `vocab`, `jp_utils`, and `remember` were added 2026-09-14 to close the gap against narrower competing MCP servers (Jisho MCP, JLPT Study MCP, Japan Utils MCP, Ayaka, Potto Japan) — see [reports/quality-japanophile-mcp-2026-09-14.md](reports/quality-japanophile-mcp-2026-09-14.md):
+Nine tools (eight portmanteau plus `japanophile_help`), dialogic returns, seeds in `assets/seed/`, learning corpora in `data/` (committed). Deliberately thin on the MCP side by design - this repo is primarily a human webapp (quizzes, games, reading), MCP tools are the agent-facing afterthought, not the product. `vocab`, `jp_utils`, and `remember` were added 2026-09-14 to close the gap against narrower competing MCP servers (Jisho MCP, JLPT Study MCP, Japan Utils MCP, Ayaka, Potto Japan) - see [reports/quality-japanophile-mcp-2026-09-14.md](reports/quality-japanophile-mcp-2026-09-14.md):
 
 | Tool | Operations | Data |
 |---|---|---|
 | `kanji` | lookup, search, by_jlpt, by_grade, by_radical, random | assets/seed/kanji_database.db (13,108 kanji) |
 | `jlpt` | next, answer, progress | assets/seed/jlpt_questions.db (600 Q + options) |
 | `vocab` | search (400k vocab + jmdict), by_jlpt, **examples** (278k example sentences) | data/kanji.db (~135MB, vendored) |
-| `knowledge` | list, get — **collection=culture** (29 pages) or **collection=language** (grammar/vocab/keigo/exams, 11 pages) | assets/knowledge/japan/*.html, assets/language/*.html |
+| `knowledge` | list, get - **collection=culture** (31 pages) or **collection=language** (grammar/vocab/keigo/exams, 11 pages) | assets/knowledge/japan/*.html, assets/language/*.html |
 | `jp_utils` | kana_convert (hiragana/katakana/romaji), era_to_year, year_to_era | pure Python — Hepburn table + Meiji-Reiwa era table |
 | `remember` | streak, due (missed-question queue) | data/progress.db `answers` table (same store `jlpt/answer` writes) |
 | `crossconnect` | speak, library_search, media_search | proxies speech-mcp/calibre-mcp/plex-mcp REST APIs (2026-09-15, see Crossconnects below) |
@@ -52,30 +54,35 @@ No structured `grammar` tool: the fleet has no vendored JLPT-graded grammar-poin
 
 ## Stage 2: webapp
 
-Dashboard, Learn (kanji / JLPT quiz / vocab), Know, Games (vendored drills), Chat (japanophile-expert + local LLM), Skills, Tools, Settings, Help, Logs. Playwright e2e + screenshot automation in `webapp/e2e/`.
+Fourteen sidebar pages (`webapp/public/ui-map.json`) plus the Learn page at `/learn`. Playwright e2e + screenshot automation in `webapp/e2e/`.
 
 ### Webapp (for demo-vid and docs)
 
 | Page | Purpose |
 |------|---------|
 | **Dashboard** | Backend health, KPI cards for kanji seed, JLPT question bank, and knowledge page count; surfaces fetch hints when large DBs are missing |
-| **Learn** | Kanji lookup and search, JLPT quiz with scored sessions, vocabulary search when `kanji.db` is fetched |
-| **Know** | Browse and read vendored Japan culture articles (history, travel, food, manga, and related topics) as plain text |
-| **Games** | Embedded HTML/JS practice tools: flashcards, stroke order, JLPT tests, grammar and listening drills |
+| **Learn** (`/learn`, not in the sidebar) | Kanji lookup and search, JLPT quiz with scored sessions, vocabulary search |
+| **Language** | Vendored study pages: grammar, vocabulary, keigo, exams, phonetics, writing |
+| **Knowledge** | Browse and read vendored Japan culture articles (history, travel, food, manga, and related topics) as plain text |
+| **Travel** | Static planning reference: flights, trains, buses, destinations, hazards, visas, insurance |
+| **Diary** | Travel diary entries and study log |
+| **Library** | Search calibre-mcp books and plex-mcp media through `crossconnect` |
+| **Practice** | Embedded HTML/JS practice tools: flashcards, stroke order, JLPT tests, grammar and listening drills |
 | **Chat** | Local LLM tutoring with the japanophile-expert skill loaded; routes answers through repo tools and knowledge pages (text today; voice via speech-mcp when connected) |
 | **Skills** | View the japanophile-expert skill markdown used by Chat |
 | **Tools** | One-click MCP tool runner (sample kanji lookup) for debugging and demos |
+| **Apps** | Fleet apps hub |
 | **Settings** | Ollama-compatible LLM endpoint and model selection for Chat |
 | **Help** | Ports, tool list, and pointers to install docs |
 | **Logs** | Sorted, filterable-style diagnostic view of backend health, database paths, and load errors from API probes |
 
 Narrated tour script (two sentences per page, 3s pause between): [docs/demo-vid/narration.yaml](docs/demo-vid/narration.yaml). **demo-vid-mcp** loads it automatically for `demo_vid_generate(repo="japanophile-mcp")`.
 
-**Preview:** draft PNGs + agent-made demo MP4 in [docs/screenshots/README.md](docs/screenshots/README.md) (better PNG contrast planned **2026-09-14**).
+**Preview:** draft PNGs + agent-made demo MP4 in [docs/screenshots/README.md](docs/screenshots/README.md).
 
 ## Inheritance
 
-Learn tools (~15 html/js games), 29 knowledge pages, kanji/JLPT seeds vendored from ai-games-collection ([docs/INHERITANCE.md](docs/INHERITANCE.md)). Canonical home for Japanese learning; ai-games-collection keeps hanafuda/cho-han play with crosslinks.
+Learn tools (~15 html/js games), 31 knowledge pages, kanji/JLPT seeds vendored from ai-games-collection ([docs/INHERITANCE.md](docs/INHERITANCE.md)). Canonical home for Japanese learning; ai-games-collection keeps hanafuda/cho-han play with crosslinks.
 
 ## Crossconnects
 
@@ -84,12 +91,12 @@ Learn tools (~15 html/js games), 29 knowledge pages, kanji/JLPT seeds vendored f
 - **calibre-mcp** — `crossconnect(library_search)`, Sandra's Japanese-literature/textbook/manga shelf by query or tag (wired 2026-09-15; client-side query filter works around an upstream bug — calibre-mcp's own `query` param is currently a no-op, see [reports/quality-japanophile-mcp-2026-09-14.md](reports/quality-japanophile-mcp-2026-09-14.md) follow-ups).
 - **plex-mcp** — `crossconnect(media_search)`, Sandra's JP movies/anime by query and media_type (wired 2026-09-15; client-side type filter works around plex-mcp's `media_type` param currently being a no-op).
 - **ai-games-collection** — canonical home for hanafuda/cho-han gameplay; this repo owns learning.
-- **Voice Command Bus** — registered as a receiver (`japanophile` entity, direct route to `kanji`/`vocab`/`jlpt`/`knowledge`/`japanophile_help`) in `mcp-central-docs/config/voice_command_bus.yaml` + fleet-agent-mcp's `FLEET_SERVERS` (2026-09-15). **Not yet functional** — this repo's own `/mcp` streamable-HTTP mount currently fails session init; fleet-agent can't reach it until that's fixed (see `mcp-central-docs/standards/VOICE_COMMAND_BUS.md` §4c). See `mcp-central-docs/standards/VOICE_COMMAND_BUS.md` for the full pattern.
-- Full crossconnect map: `mcp-central-docs/projects/japanophile-mcp/PHILE_PATTERN.md`. No webapp browser UI yet for library_search/media_search — MCP/HTTP only so far.
+- **Voice Command Bus** - registered as a receiver (`japanophile` entity, direct route to `kanji`/`vocab`/`jlpt`/`knowledge`/`japanophile_help`) in `mcp-central-docs/config/voice_command_bus.yaml` + fleet-agent-mcp's `FLEET_SERVERS` (2026-09-15). The `/mcp` mount that blocked it was fixed 2026-12-29; the spoken path through fleet-agent has not been tested end to end since. See `mcp-central-docs/standards/VOICE_COMMAND_BUS.md` for the full pattern.
+- Full crossconnect map: `mcp-central-docs/projects/japanophile-mcp/PHILE_PATTERN.md`. `library_search` and `media_search` also have a webapp page (Library).
 
 ## Roadmap
 
-- Tauri NSIS winapp (installer built at 0.3.0; next release when rebased on 0.3.1).
+- Release 0.4.0 (`.mcpb`, optionally the Tauri NSIS installer, last built at 0.3.1).
 - Plan + Remember: travel planner APIs, diary, full SRS scheduler (today's `remember` tool is a missed-question queue, not SM-2/FSRS).
 - **austrophile-mcp** as second -phile template.
 

@@ -28,14 +28,14 @@ except `jlpt/answer` (writes to data/progress.db, seeds stay pristine).
 
 ## vocab(operation, query, level, limit)
 
-Needs data/kanji.db (fetched, 135MB). search hits vocabulary (400k) + jmdict
+Needs data/kanji.db (committed, 135MB). search hits vocabulary (400k) + jmdict
 (214k); by_jlpt hits jlpt_vocabulary (8k); examples hits the 278,746-row
 examples table (Japanese sentence, English translation, linked words — same
 DB, previously unqueried). Absent DB returns the fetch hint, never a traceback.
 
 ## knowledge(operation, page, collection)
 
-collection=culture (default): 29 vendored assets/knowledge/japan/ pages.
+collection=culture (default): 31 vendored assets/knowledge/japan/ pages.
 collection=language: 11 vendored assets/language/ study pages (grammar,
 vocabulary, keigo, exams, materials, methods, mobile, overview, phonetics,
 writing, bloopers) — same content the webapp Language tab reads, now

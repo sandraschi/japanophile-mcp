@@ -9,8 +9,8 @@
 - [x] Tests green on seeds, ruff clean, CI file
 - [x] Docs: README, INSTALL, TOOLS, CONFIGURATION, INHERITANCE, SKILL.md
 - [x] PRD/TODO/CHANGELOG seed, glama.json, llms.txt
-- [ ] Register ports 11191/11194 in WEBAPP_PORTS.md
-- [ ] git init + initial commit, create GitHub repo, push
+- [x] Register ports 11193/11194 in WEBAPP_PORTS.md
+- [x] git init + initial commit, create GitHub repo, push
 - [ ] Verify MCP registration in Claude Desktop (stdio smoke)
 
 ## Done (Stage 2: human faces, 2026-09-13)
@@ -24,6 +24,11 @@
 - [x] Tauri scaffold (native/: sidecar spawn, capabilities, icons, just recipes, BUILD_LOG.md); cargo check green
 - [x] Tauri NSIS build 0.3.0 (31.2MB): silent install, boot with live data, silent uninstall, no orphans
 - [x] .mcpb bundle 0.3.0 (7.8MB, 44 files): prompts 3043/4000/101, seeds + 29 knowledge pages, bundle-tested standalone
+
+## Next: release
+
+- [ ] Release 0.4.0: the published v0.3.1 `.mcpb` cannot start in Claude Desktop (BUG-110)
+- [ ] Test the Voice Command Bus route end to end now that `/mcp` works
 
 ## Next (Stage 4: Plan + Remember)
 

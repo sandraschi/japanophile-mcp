@@ -1,5 +1,15 @@
 # CHANGELOG - japanophile-mcp
 
+## Unreleased
+
+- Fixed: MCP over HTTP (`http://127.0.0.1:11193/mcp`) failed every session
+  with "Session terminated". The mount now runs the FastMCP lifespan and no
+  longer doubles the path (BUG-038). The fix was written 2026-09-15 but never
+  merged. Regression test uses a real HTTP client: `tests/test_mcp_http_mount.py`.
+- CI: formatting fixed (red since October); pyright added as a gate.
+- `__version__` and the HTTP app version report 0.4.0 instead of 0.3.1.
+- Docs: page list, page counts, port and data settings match the code.
+
 ## 0.4.0 (2026-10-16) - webapp_ops pilot
 
 - `webapp_ops` MCP tool (get_ui_map/tour_page/demo_webapp/diagnose_webapp,
