@@ -40,11 +40,18 @@ DATA_FILE_HINTS = {
 BUNDLED_DATA_DIR = ASSET_ROOT / "data"
 
 
+def is_lfs_pointer(path: Path) -> bool:
+    """True when Git LFS left its text pointer because the content was not pulled."""
+    marker = b"version https://git-lfs"
+    with path.open("rb") as f:
+        return f.read(len(marker)) == marker
+
+
 def resolve_db(name: str) -> Path | None:
     """Return a readable DB path: data/, bundled data/, then assets/seed."""
     for base in (DATA_DIR, BUNDLED_DATA_DIR, SEED_DIR):
         candidate = base / name
-        if candidate.is_file():
+        if candidate.is_file() and not is_lfs_pointer(candidate):
             return candidate
     return None
 
@@ -61,8 +68,8 @@ def resolve_data_file(name: str) -> Path | None:
 def missing_db_message(name: str) -> str:
     hint = DATA_FILE_HINTS.get(name, "learning corpus")
     return (
-        f"{name} is not present ({hint}). Restore data/{name} from git "
-        "(see data/README.md). Maintainers: scripts/vendor_from_donor.ps1 to refresh."
+        f"{name} is not present ({hint}). Restore data/{name} with "
+        "`git lfs pull` (see data/README.md). Maintainers: scripts/vendor_from_donor.ps1 to refresh."
     )
 
 

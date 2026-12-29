@@ -6,6 +6,9 @@
   with "Session terminated". The mount now runs the FastMCP lifespan and no
   longer doubles the path (BUG-038). The fix was written 2026-09-15 but never
   merged. Regression test uses a real HTTP client: `tests/test_mcp_http_mount.py`.
+- Fixed: in a clone without Git LFS content, vocab and example lookups crashed with
+  "file is not a database". They now return the missing-data message and point to
+  `git lfs pull`.
 - CI: formatting fixed (red since October); pyright added as a gate.
 - `__version__` and the HTTP app version report 0.4.0 instead of 0.3.1.
 - Docs: page list, page counts, port and data settings match the code.

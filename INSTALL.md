@@ -16,7 +16,8 @@ Committed under `data/` (see `data/README.md`):
 - `kanji.db` (~135MB) — vocab, jmdict, Tatoeba examples, jlpt_vocabulary
 - `wakan_vocab.json` (~33MB) — extended vocab JSON (future tools)
 
-If files are missing after clone, restore from git history or ask a maintainer.
+`kanji.db` is stored in Git LFS. If vocab reports it missing after a clone, install
+Git LFS and run `git lfs pull`.
 Maintainers only: `pwsh -File scripts/vendor_from_donor.ps1` to refresh from the
 historical donor checkout, then commit.
 
