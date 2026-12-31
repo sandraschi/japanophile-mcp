@@ -1,5 +1,9 @@
 # CHANGELOG - japanophile-mcp
 
+## [Unreleased]
+
+- Security: `/apps/ensure` refuses app ids that lead out of the repos folder (`..`, a drive or a network path), so it can no longer start scripts from elsewhere.
+
 ## 0.4.0 (2026-12-29) - Windows installer
 
 - New: Windows installer `japanophile-mcp-0.4.0-setup.exe` with web interface, backend and `kanji.db`.
